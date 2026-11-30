@@ -26,6 +26,13 @@ export async function POST(request: NextRequest) {
     const dealerPricing = dealerPricingStr && dealerPricingStr.trim() !== "" ? Number(dealerPricingStr) : undefined
     const distributorPricing = distributorPricingStr && distributorPricingStr.trim() !== "" ? Number(distributorPricingStr) : undefined
 
+
+    const interiorDealerPricingStr = formData.get("interiorDealerPricing") as string
+    const interiorDistributorPricingStr = formData.get("interiorDistributorPricing") as string
+    const interiorDealerPricing = interiorDealerPricingStr && interiorDealerPricingStr.trim() !== "" ? Number(interiorDealerPricingStr) : undefined
+    const interiorDistributorPricing = interiorDistributorPricingStr && interiorDistributorPricingStr.trim() !== "" ? Number(interiorDistributorPricingStr) : undefined
+    const interiorImageFiles = formData.getAll("interiorImages") as File[]
+
     console.log("Creating model with pricing:", { dealerPricing, distributorPricing })
 
     if (!name || !subBrandId) {
@@ -45,7 +52,19 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const modelId = await createModel(name, description, subBrandId, imageUrls, dealerPricing, distributorPricing)
+    const interiorImageUrls = []
+    for (const imageFile of interiorImageFiles) {
+      if (imageFile instanceof File && imageFile.size > 0) {
+        const key = `models/interior/${Date.now()}-${imageFile.name}`
+        interiorImageUrls.push(await uploadToS3(imageFile, key))
+      }
+    }
+
+    const modelId = await createModel(name, description, subBrandId, imageUrls, dealerPricing, distributorPricing, {
+      images: interiorImageUrls,
+      dealerPricing: interiorDealerPricing,
+      distributorPricing: interiorDistributorPricing,
+    })
     return NextResponse.json({ id: modelId })
   } catch (error) {
     console.error("Error creating model:", error)

@@ -1,5 +1,38 @@
 # Tint & Orange - Car Catalog Application    
 
+## ⚠️ READ FIRST: Who sees what (Dealer vs Distributor)
+
+This repo is the **DEALER app** (`tnocatalog`). There are two near-identical apps; only pricing visibility differs.
+
+| | Exterior / Interior tabs | Pricing shown on each tab |
+|---|---|---|
+| **Distributor app** (`tno-catalog-distributor`, port 3000) | ✅ Both tabs | Dealer price **and** Distributor price (two boxes) |
+| **Dealer app** (`tnocatalog`, port 3001) | ✅ Both tabs | Dealer price **only** (one box) |
+
+**Both apps always show both tabs (Exterior and Interior).** The tabs are the same; what changes is the number of price boxes inside each tab.
+
+**This app (dealer) shows:** Dealer price **only** (one price box per tab).
+Distributor app (`tno-catalog-distributor`, port 3000) shows both prices.
+
+### Where this is controlled (check these when changing pricing/visibility)
+
+| File | Distributor app | Dealer app |
+|---|---|---|
+| `app/brand/[brandSlug]/sub-brand/[subBrandSlug]/model/[modelSlug]/model-page-client.tsx`: `SHOW_DISTRIBUTOR_PRICING` | `true` | `false` |
+| `app/brand/[brandSlug]/sub-brand/[subBrandSlug]/model/[modelSlug]/page.tsx`: `interiorDistributorPricing` passed to the client | passed | **not passed** (so it never reaches the dealer's browser) |
+| `components/model-card.tsx`: "Dist" / "Interior Dist" badges | enabled | commented out |
+
+In this app: `SHOW_DISTRIBUTOR_PRICING = false`; model card: Distributor badge is **commented out** (dealer price only).
+
+> **When you change anything about the model page, pricing or tabs, make the same change in BOTH repos and keep the three rows above different.**
+> Do not copy `model-page-client.tsx`, `page.tsx` or `model-card.tsx` wholesale from one repo to the other, or you will overwrite the visibility setting.
+> If dealers must never see a distributor price, do not send it to the client at all (as `page.tsx` does for the interior price). Hiding it in the UI only is not enough.
+
+### Interior PPF data (shared)
+Models have `images`, `dealerPricing`, `distributorPricing` (exterior) and `interiorImages`, `interiorDealerPricing`, `interiorDistributorPricing` (interior). Both apps share the same MongoDB and the same admin form, which edits all of them.
+
+---
+
 A modern, production-grade car catalog application built with Next.js 14, TypeScript, and Tailwind CSS.
 
 ## ✨ Recent Improvements

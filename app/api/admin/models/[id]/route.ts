@@ -16,6 +16,13 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     const dealerPricing = dealerPricingStr && dealerPricingStr.trim() !== "" ? Number(dealerPricingStr) : undefined
     const distributorPricing = distributorPricingStr && distributorPricingStr.trim() !== "" ? Number(distributorPricingStr) : undefined
 
+
+    const interiorDealerPricingStr = formData.get("interiorDealerPricing") as string
+    const interiorDistributorPricingStr = formData.get("interiorDistributorPricing") as string
+    const interiorDealerPricing = interiorDealerPricingStr && interiorDealerPricingStr.trim() !== "" ? Number(interiorDealerPricingStr) : undefined
+    const interiorDistributorPricing = interiorDistributorPricingStr && interiorDistributorPricingStr.trim() !== "" ? Number(interiorDistributorPricingStr) : undefined
+    const interiorImageFiles = formData.getAll("interiorImages") as File[]
+
     console.log("Updating model with pricing:", { dealerPricing, distributorPricing, dealerPricingStr, distributorPricingStr })
 
     let imageUrls = undefined
@@ -30,7 +37,22 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
       }
     }
 
-    await updateModel(params.id, name, description, subBrandId, imageUrls, dealerPricing, distributorPricing)
+    let interiorImageUrls: string[] | undefined = undefined
+    if (interiorImageFiles.length > 0) {
+      interiorImageUrls = []
+      for (const imageFile of interiorImageFiles) {
+        if (imageFile instanceof File && imageFile.size > 0) {
+          const key = `models/interior/${Date.now()}-${imageFile.name}`
+          interiorImageUrls.push(await uploadToS3(imageFile, key))
+        }
+      }
+    }
+
+    await updateModel(params.id, name, description, subBrandId, imageUrls, dealerPricing, distributorPricing, {
+      images: interiorImageUrls,
+      dealerPricing: interiorDealerPricing,
+      distributorPricing: interiorDistributorPricing,
+    })
     return NextResponse.json({ success: true })
   } catch (error) {
     return NextResponse.json({ error: "Failed to update model" }, { status: 500 })

@@ -8,6 +8,9 @@ export interface IModel extends Document {
 	images: string[];
 	dealerPricing?: number;
 	distributorPricing?: number;
+	interiorImages: string[];
+	interiorDealerPricing?: number;
+	interiorDistributorPricing?: number;
 	createdAt: Date;
 	updatedAt: Date;
 }
@@ -49,6 +52,26 @@ const ModelSchema: Schema = new Schema(
 			default: null,
 		},
 		distributorPricing: {
+			type: Number,
+			min: 0,
+			default: null,
+		},
+		// Interior PPF
+		interiorImages: [
+			{
+				type: String,
+				validate: {
+					validator: (v: string) => /^https?:\/\/.+/.test(v),
+					message: "Image must be a valid URL",
+				},
+			},
+		],
+		interiorDealerPricing: {
+			type: Number,
+			min: 0,
+			default: null,
+		},
+		interiorDistributorPricing: {
 			type: Number,
 			min: 0,
 			default: null,

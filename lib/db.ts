@@ -179,6 +179,16 @@ export async function deleteSubBrand(id: string) {
 }
 
 // Model operations
+export interface InteriorInput {
+	images?: string[];
+	dealerPricing?: number;
+	distributorPricing?: number;
+}
+
+function isValidPrice(v: number | null | undefined): v is number {
+	return v !== undefined && v !== null && !isNaN(v);
+}
+
 export async function getModelsBySubBrand(subBrandId: string) {
 	await connectToDatabase();
 	const models = await Model.find({ subBrandId }).sort({ name: 1 }).lean();
@@ -271,7 +281,8 @@ export async function createModel(
 	subBrandId: string,
 	images: string[],
 	dealerPricing?: number,
-	distributorPricing?: number
+	distributorPricing?: number,
+	interior?: InteriorInput
 ) {
 	await connectToDatabase();
 	const slug = name
@@ -286,7 +297,8 @@ export async function createModel(
 		slug,
 		description,
 		subBrandId,
-		images
+		images,
+		interiorImages: interior?.images ?? [],
 	};
 
 	// Add pricing fields if they are valid numbers
@@ -295,6 +307,12 @@ export async function createModel(
 	}
 	if (distributorPricing !== undefined && !isNaN(distributorPricing)) {
 		modelData.distributorPricing = distributorPricing;
+	}
+	if (isValidPrice(interior?.dealerPricing)) {
+		modelData.interiorDealerPricing = interior!.dealerPricing;
+	}
+	if (isValidPrice(interior?.distributorPricing)) {
+		modelData.interiorDistributorPricing = interior!.distributorPricing;
 	}
 
 	const model = new Model(modelData);
@@ -309,7 +327,8 @@ export async function updateModel(
 	subBrandId: string,
 	images?: string[],
 	dealerPricing?: number,
-	distributorPricing?: number
+	distributorPricing?: number,
+	interior?: InteriorInput
 ) {
 	await connectToDatabase();
 	const updateData: any = { name, description, subBrandId };
@@ -319,8 +338,11 @@ export async function updateModel(
 	updateData.dealerPricing = dealerPricing !== undefined && dealerPricing !== null && !isNaN(dealerPricing) ? dealerPricing : null;
 	updateData.distributorPricing = distributorPricing !== undefined && distributorPricing !== null && !isNaN(distributorPricing) ? distributorPricing : null;
 
-	console.log("DB Update - Input:", { dealerPricing, distributorPricing });
-	console.log("DB Update - Final updateData:", updateData);
+	// Interior PPF (same semantics as exterior: images replaced only when new ones are uploaded,
+	// prices always updated so they can be cleared)
+	if (interior?.images && interior.images.length > 0) updateData.interiorImages = interior.images;
+	updateData.interiorDealerPricing = isValidPrice(interior?.dealerPricing) ? interior!.dealerPricing : null;
+	updateData.interiorDistributorPricing = isValidPrice(interior?.distributorPricing) ? interior!.distributorPricing : null;
 
 	const result = await Model.findByIdAndUpdate(id, updateData, { new: true });
 	console.log("DB Update - Result:", result?.dealerPricing, result?.distributorPricing);
