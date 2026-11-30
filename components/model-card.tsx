@@ -16,6 +16,8 @@ interface ModelCardProps {
     images?: string[]
     dealerPricing?: number
     distributorPricing?: number
+    interiorDealerPricing?: number
+    interiorDistributorPricing?: number
   }
   brandSlug: string
   subBrandSlug: string
@@ -72,7 +74,17 @@ export function ModelCard({ model, brandSlug, subBrandSlug }: ModelCardProps) {
                     Dist: ₹{model.distributorPricing.toLocaleString('en-IN')}
                   </Badge>
                 )} */}
-                {!model.dealerPricing && !model.distributorPricing && (
+                {model.interiorDealerPricing && (
+                  <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">
+                    Interior Dealer: ₹{model.interiorDealerPricing.toLocaleString('en-IN')}
+                  </Badge>
+                )}
+                {/* {model.interiorDistributorPricing && (
+                  <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
+                    Interior Dist: ₹{model.interiorDistributorPricing.toLocaleString('en-IN')}
+                  </Badge>
+                )} */}
+                {!model.dealerPricing && !model.distributorPricing && !model.interiorDealerPricing && !model.interiorDistributorPricing && (
                   <Badge variant="outline" className="text-xs">
                     View Details
                   </Badge>

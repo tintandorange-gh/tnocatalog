@@ -28,6 +28,9 @@ export interface ModelType {
   images: string[]
   dealerPricing?: number
   distributorPricing?: number
+  interiorImages?: string[]
+  interiorDealerPricing?: number
+  interiorDistributorPricing?: number
   createdAt: Date
   updatedAt: Date
 }

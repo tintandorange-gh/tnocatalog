@@ -38,6 +38,9 @@ interface Model {
   images: string[]
   dealerPricing?: number
   distributorPricing?: number
+  interiorImages?: string[]
+  interiorDealerPricing?: number
+  interiorDistributorPricing?: number
 }
 
 interface ModelManagerProps {
@@ -59,6 +62,9 @@ export default function ModelManager({ onUpdate }: ModelManagerProps) {
     images: [] as File[],
     dealerPricing: "",
     distributorPricing: "",
+    interiorImages: [] as File[],
+    interiorDealerPricing: "",
+    interiorDistributorPricing: "",
   })
   const [loading, setLoading] = useState(false)
   const [initialLoading, setInitialLoading] = useState(true)
@@ -67,6 +73,8 @@ export default function ModelManager({ onUpdate }: ModelManagerProps) {
   const [previewUrls, setPreviewUrls] = useState<string[]>([])
   const [existingImages, setExistingImages] = useState<string[]>([])
   const [imagesToRemove, setImagesToRemove] = useState<string[]>([])
+  const [interiorPreviewUrls, setInteriorPreviewUrls] = useState<string[]>([])
+  const [existingInteriorImages, setExistingInteriorImages] = useState<string[]>([])
 
   useEffect(() => {
     Promise.all([fetchModels(), fetchBrands(), fetchSubBrands()])
@@ -157,6 +165,17 @@ export default function ModelManager({ onUpdate }: ModelManagerProps) {
         formDataToSend.append("distributorPricing", formData.distributorPricing.trim())
       }
 
+      // Interior PPF fields
+      if (formData.interiorDealerPricing.trim()) {
+        formDataToSend.append("interiorDealerPricing", formData.interiorDealerPricing.trim())
+      }
+      if (formData.interiorDistributorPricing.trim()) {
+        formDataToSend.append("interiorDistributorPricing", formData.interiorDistributorPricing.trim())
+      }
+      formData.interiorImages.forEach((image) => {
+        formDataToSend.append("interiorImages", image)
+      })
+
       // Add new images
       formData.images.forEach((image) => {
         formDataToSend.append("images", image)
@@ -198,14 +217,19 @@ export default function ModelManager({ onUpdate }: ModelManagerProps) {
   }
 
   const resetForm = () => {
-    setFormData({ name: "", description: "", brandId: "", subBrandId: "", images: [], dealerPricing: "", distributorPricing: "" })
+    setFormData({ name: "", description: "", brandId: "", subBrandId: "", images: [], dealerPricing: "", distributorPricing: "", interiorImages: [], interiorDealerPricing: "", interiorDistributorPricing: "" })
     setExistingImages([])
+    setExistingInteriorImages([])
     setImagesToRemove([])
     cleanupPreviewUrls()
     setError("")
   }
 
   const cleanupPreviewUrls = () => {
+    interiorPreviewUrls.forEach(url => {
+      if (url.startsWith('blob:')) URL.revokeObjectURL(url)
+    })
+    setInteriorPreviewUrls([])
     previewUrls.forEach(url => {
       if (url.startsWith('blob:')) {
         URL.revokeObjectURL(url)
@@ -245,8 +269,12 @@ export default function ModelManager({ onUpdate }: ModelManagerProps) {
       images: [],
       dealerPricing: model.dealerPricing?.toString() || "",
       distributorPricing: model.distributorPricing?.toString() || "",
+      interiorImages: [],
+      interiorDealerPricing: model.interiorDealerPricing?.toString() || "",
+      interiorDistributorPricing: model.interiorDistributorPricing?.toString() || "",
     })
     setExistingImages(model.images || [])
+    setExistingInteriorImages(model.interiorImages || [])
     setImagesToRemove([])
     cleanupPreviewUrls()
     setError("")
@@ -284,6 +312,36 @@ export default function ModelManager({ onUpdate }: ModelManagerProps) {
       setFormData({ ...formData, images: files })
       setError("")
     }
+  }
+
+  const handleInteriorImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const files = Array.from(e.target.files)
+      for (const file of files) {
+        if (file.size > 5 * 1024 * 1024) {
+          setError("Each image must be less than 5MB")
+          return
+        }
+        if (!file.type.startsWith('image/')) {
+          setError("Please select only image files")
+          return
+        }
+      }
+      interiorPreviewUrls.forEach(url => {
+        if (url.startsWith('blob:')) URL.revokeObjectURL(url)
+      })
+      setInteriorPreviewUrls(files.map(file => URL.createObjectURL(file)))
+      setFormData({ ...formData, interiorImages: files })
+      setError("")
+    }
+  }
+
+  const removeNewInteriorImage = (index: number) => {
+    if (interiorPreviewUrls[index]?.startsWith('blob:')) {
+      URL.revokeObjectURL(interiorPreviewUrls[index])
+    }
+    setInteriorPreviewUrls(interiorPreviewUrls.filter((_, i) => i !== index))
+    setFormData({ ...formData, interiorImages: formData.interiorImages.filter((_, i) => i !== index) })
   }
 
   const removeNewImage = (index: number) => {
@@ -540,6 +598,97 @@ export default function ModelManager({ onUpdate }: ModelManagerProps) {
                 )}
               </div>
 
+              {/* Interior PPF */}
+              <div className="space-y-4 rounded-lg border border-dashed p-3 sm:p-4">
+                <h4 className="text-sm font-semibold">Interior PPF</h4>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="interiorDealerPricing">Interior Dealer Pricing (₹)</Label>
+                    <Input
+                      id="interiorDealerPricing"
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={formData.interiorDealerPricing}
+                      onChange={(e) => setFormData({ ...formData, interiorDealerPricing: e.target.value })}
+                      placeholder="Enter interior dealer price"
+                      disabled={loading}
+                      className="h-10 sm:h-11"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="interiorDistributorPricing">Interior Distributor Pricing (₹)</Label>
+                    <Input
+                      id="interiorDistributorPricing"
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={formData.interiorDistributorPricing}
+                      onChange={(e) => setFormData({ ...formData, interiorDistributorPricing: e.target.value })}
+                      placeholder="Enter interior distributor price"
+                      disabled={loading}
+                      className="h-10 sm:h-11"
+                    />
+                  </div>
+                </div>
+
+                {editingModel && existingInteriorImages.length > 0 && (
+                  <div className="space-y-2">
+                    <Label>Current Interior Images</Label>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {existingInteriorImages.map((imageUrl, index) => (
+                        <div key={index} className="relative h-20 w-full rounded-lg overflow-hidden bg-muted border-2 border-border">
+                          <Image src={imageUrl} alt={`Interior image ${index + 1}`} fill className="object-cover" />
+                        </div>
+                      ))}
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Uploading new interior images replaces these.
+                    </p>
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  <Label htmlFor="interiorImages" className="flex items-center gap-2">
+                    <Upload className="h-4 w-4" />
+                    {editingModel ? "Add New Interior Images" : "Interior Images"}
+                  </Label>
+                  {interiorPreviewUrls.length > 0 && (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-2">
+                      {interiorPreviewUrls.map((url, index) => (
+                        <div key={index} className="relative group">
+                          <div className="relative h-20 w-full rounded-lg overflow-hidden bg-muted border-2 border-border">
+                            <Image src={url} alt={`Interior preview ${index + 1}`} fill className="object-cover" />
+                          </div>
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="destructive"
+                            className="absolute -top-2 -right-2 h-6 w-6 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                            onClick={() => removeNewInteriorImage(index)}
+                          >
+                            <X className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <Input
+                    id="interiorImages"
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleInteriorImageChange}
+                    disabled={loading}
+                    className="h-10 sm:h-11"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    PNG, JPG or GIF (max 5MB each). You can select multiple images.
+                  </p>
+                </div>
+              </div>
+
               {error && <InlineError message={error} />}
 
               <div className="flex flex-col sm:flex-row gap-3 pt-2 sm:pt-4">
@@ -636,9 +785,20 @@ export default function ModelManager({ onUpdate }: ModelManagerProps) {
                             Distributor: {model.distributorPricing ? `₹${model.distributorPricing.toLocaleString('en-IN')}` : 'N/A'}
                           </Badge>
                         </div>
+                        {(model.interiorDealerPricing || model.interiorDistributorPricing || (model.interiorImages?.length ?? 0) > 0) && (
+                          <div className="flex items-center gap-2 flex-wrap mb-1">
+                            <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">
+                              Interior Dealer: {model.interiorDealerPricing ? `₹${model.interiorDealerPricing.toLocaleString('en-IN')}` : 'N/A'}
+                            </Badge>
+                            <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
+                              Interior Distributor: {model.interiorDistributorPricing ? `₹${model.interiorDistributorPricing.toLocaleString('en-IN')}` : 'N/A'}
+                            </Badge>
+                          </div>
+                        )}
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <ImageIcon className="h-3 w-3" />
                           {model.images.length} image{model.images.length !== 1 ? 's' : ''}
+                          {(model.interiorImages?.length ?? 0) > 0 && ` + ${model.interiorImages!.length} interior`}
                           <span className="text-muted-foreground">•</span>
                           <span>/{model.slug}</span>
                         </div>

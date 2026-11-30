@@ -100,25 +100,28 @@ export default async function ModelPage({ params }: ModelPageProps) {
       <div className="min-h-screen bg-gray-50">
         {/* Header */}
         <header className="bg-white shadow-sm border-b border-gray-200">
-          <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8">
-            <div className="flex items-center justify-between h-12 sm:h-16">
-              <div className="flex items-center space-x-2 sm:space-x-4">
-                <Link href="/" className="text-orange-600 hover:text-orange-700 text-lg sm:text-xl font-bold">
-                  Tint & Orange
-                </Link>
-                <ChevronRight className="h-3 w-3 sm:h-4 sm:w-4 text-gray-400" />
-                <Link href={`/brand/${params.brandSlug}`} className="text-gray-600 hover:text-gray-900 text-sm sm:text-base font-medium">
-                  {brand.name}
-                </Link>
-                <ChevronRight className="h-3 w-3 sm:h-4 sm:w-4 text-gray-400" />
-                <Link href={`/brand/${params.brandSlug}/sub-brand/${params.subBrandSlug}`} className="text-gray-600 hover:text-gray-900 text-sm sm:text-base font-medium">
-                  {subBrand.name}
-                </Link>
-                <ChevronRight className="h-3 w-3 sm:h-4 sm:w-4 text-gray-400" />
-                <span className="text-gray-900 text-sm sm:text-base font-medium">{model.name}</span>
-              </div>
-              <div className="w-8 sm:w-10"></div>
-            </div>
+          <div className="max-w-7xl mx-auto px-4 lg:px-8 py-3 sm:py-0 sm:h-16 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6">
+            {/* Brand */}
+            <Link href="/" className="flex items-center gap-2 flex-shrink-0 min-h-0 min-w-0 text-orange-600 hover:text-orange-700">
+              <Image src="/logo.svg" alt="" width={32} height={31} className="h-7 w-7 sm:h-8 sm:w-8" priority />
+              <span className="text-lg sm:text-xl font-bold leading-none">Tint &amp; Orange</span>
+            </Link>
+
+            {/* Breadcrumb. On mobile the current model is omitted (it is the page title right below). */}
+            <nav
+              aria-label="Breadcrumb"
+              className="flex flex-nowrap items-center gap-1.5 sm:gap-2 min-w-0 overflow-x-auto whitespace-nowrap text-sm sm:text-base leading-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              <Link href={`/brand/${params.brandSlug}`} className="flex-shrink-0 min-h-0 min-w-0 py-1 text-gray-600 hover:text-gray-900 font-medium">
+                {brand.name}
+              </Link>
+              <ChevronRight className="block h-4 w-4 flex-shrink-0 text-gray-400" aria-hidden="true" />
+              <Link href={`/brand/${params.brandSlug}/sub-brand/${params.subBrandSlug}`} className="flex-shrink-0 min-h-0 min-w-0 py-1 text-gray-600 hover:text-gray-900 font-medium">
+                {subBrand.name}
+              </Link>
+              <ChevronRight className="hidden sm:block h-4 w-4 flex-shrink-0 text-gray-400" aria-hidden="true" />
+              <span className="hidden sm:block flex-shrink-0 text-gray-900 font-medium">{model.name}</span>
+            </nav>
           </div>
         </header>
 
@@ -131,7 +134,10 @@ export default async function ModelPage({ params }: ModelPageProps) {
                 description: model.description,
                 images: model.images,
                 dealerPricing: model.dealerPricing,
-                distributorPricing: model.distributorPricing
+                distributorPricing: model.distributorPricing,
+                interiorImages: model.interiorImages ?? [],
+                interiorDealerPricing: model.interiorDealerPricing ?? undefined,
+                // Dealer catalog: interior distributor price is intentionally NOT sent to the client
               }}
             />
           </div>
