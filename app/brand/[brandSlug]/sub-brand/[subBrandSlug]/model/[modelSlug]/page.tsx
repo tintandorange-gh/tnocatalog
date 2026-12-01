@@ -97,12 +97,12 @@ export default async function ModelPage({ params }: ModelPageProps) {
     }
 
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gray-50 dark:bg-background">
         {/* Header */}
-        <header className="bg-white shadow-sm border-b border-gray-200">
+        <header className="bg-white dark:bg-card shadow-sm border-b border-gray-200 dark:border-border">
           <div className="max-w-7xl mx-auto px-4 lg:px-8 py-3 sm:py-0 sm:h-16 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6">
             {/* Brand */}
-            <Link href="/" className="flex items-center gap-2 flex-shrink-0 min-h-0 min-w-0 text-orange-600 hover:text-orange-700">
+            <Link href="/" className="flex items-center gap-2 flex-shrink-0 min-h-0 min-w-0 text-orange-600 dark:text-orange-500 hover:text-orange-700 dark:hover:text-orange-400">
               <Image src="/logo.svg" alt="" width={32} height={31} className="h-7 w-7 sm:h-8 sm:w-8" priority />
               <span className="text-lg sm:text-xl font-bold leading-none">Tint &amp; Orange</span>
             </Link>
@@ -112,22 +112,33 @@ export default async function ModelPage({ params }: ModelPageProps) {
               aria-label="Breadcrumb"
               className="flex flex-nowrap items-center gap-1.5 sm:gap-2 min-w-0 overflow-x-auto whitespace-nowrap text-sm sm:text-base leading-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
-              <Link href={`/brand/${params.brandSlug}`} className="flex-shrink-0 min-h-0 min-w-0 py-1 text-gray-600 hover:text-gray-900 font-medium">
-                {brand.name}
+              <Link href={`/brand/${params.brandSlug}`} title={brand.name} className="flex flex-shrink-0 items-center min-h-0 min-w-0 text-gray-600 dark:text-muted-foreground hover:text-gray-900 dark:hover:text-foreground font-medium">
+                {brand.logo ? (
+                  // Light mode shows the logo; dark mode shows the name, because most logo files
+                  // are made for light backgrounds.
+                  <>
+                    <span className="flex h-8 items-center dark:hidden">
+                      <Image src={brand.logo} alt={brand.name} width={72} height={32} className="h-7 w-auto max-w-[72px] object-contain" />
+                    </span>
+                    <span className="hidden py-1 dark:inline">{brand.name}</span>
+                  </>
+                ) : (
+                  <span className="py-1">{brand.name}</span>
+                )}
               </Link>
-              <ChevronRight className="block h-4 w-4 flex-shrink-0 text-gray-400" aria-hidden="true" />
-              <Link href={`/brand/${params.brandSlug}/sub-brand/${params.subBrandSlug}`} className="flex-shrink-0 min-h-0 min-w-0 py-1 text-gray-600 hover:text-gray-900 font-medium">
+              <ChevronRight className="block h-4 w-4 flex-shrink-0 text-gray-400 dark:text-muted-foreground" aria-hidden="true" />
+              <Link href={`/brand/${params.brandSlug}/sub-brand/${params.subBrandSlug}`} className="flex-shrink-0 min-h-0 min-w-0 py-1 text-gray-600 dark:text-muted-foreground hover:text-gray-900 dark:hover:text-foreground font-medium">
                 {subBrand.name}
               </Link>
-              <ChevronRight className="hidden sm:block h-4 w-4 flex-shrink-0 text-gray-400" aria-hidden="true" />
-              <span className="hidden sm:block flex-shrink-0 text-gray-900 font-medium">{model.name}</span>
+              <ChevronRight className="hidden sm:block h-4 w-4 flex-shrink-0 text-gray-400 dark:text-muted-foreground" aria-hidden="true" />
+              <span className="hidden sm:block flex-shrink-0 text-gray-900 dark:text-foreground font-medium">{model.name}</span>
             </nav>
           </div>
         </header>
 
         {/* Main Content */}
         <main className="max-w-4xl mx-auto px-2 sm:px-4 lg:px-8 py-4 sm:py-8">
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 sm:p-8">
+          <div className="bg-white dark:bg-card rounded-lg shadow-sm border border-gray-200 dark:border-border p-4 sm:p-8">
             <ModelPageClient
               model={{
                 name: model.name,

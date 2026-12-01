@@ -48,10 +48,12 @@ function SteeringWheelIcon({ className }: { className?: string }) {
 	);
 }
 
-// Underline-style tabs. Explicit light colours (this page is always light; theme tokens flip
-// with the dark toggle). min-h-0/min-w-0 override the global 44px min button size on mobile.
+// Underline-style tabs with light and dark colours.
+// Overflow-proof on any phone width: equal columns that may shrink (min-w-0), icon stacked
+// above the label on mobile (side by side from `sm`), and labels allowed to wrap.
+// min-h-0/min-w-0 also override the global 44px min button size on mobile.
 const TAB_TRIGGER_CLASS =
-	"h-auto min-h-0 min-w-0 flex-col gap-0.5 rounded-none border-b-4 border-transparent bg-transparent px-2 py-4 text-gray-500 shadow-none transition-colors hover:bg-gray-50 hover:text-gray-800 data-[state=active]:border-orange-600 data-[state=active]:bg-orange-50 data-[state=active]:text-orange-700 data-[state=active]:shadow-none";
+	"h-auto min-h-0 min-w-0 flex-col sm:flex-row gap-1 sm:gap-2 whitespace-normal rounded-none border-b-4 border-transparent bg-transparent px-1 py-3 sm:py-4 text-center text-sm sm:text-base font-semibold leading-tight text-gray-500 shadow-none transition-colors hover:bg-gray-50 hover:text-gray-800 data-[state=active]:border-orange-600 data-[state=active]:bg-orange-50 data-[state=active]:text-orange-700 data-[state=active]:shadow-none dark:text-muted-foreground dark:hover:bg-muted dark:hover:text-foreground dark:data-[state=active]:bg-orange-950/40 dark:data-[state=active]:text-orange-400";
 
 interface PpfSectionProps {
 	title: string;
@@ -76,25 +78,25 @@ function PpfSection({
 	return (
 		<>
 			{/* Pricing Section */}
-			<div className="flex flex-col sm:flex-row gap-4 sm:gap-6 mb-6 sm:mb-8 px-4 justify-center items-center">
-				<div className="bg-white border-2 border-green-200 rounded-lg p-4 sm:p-6 shadow-sm min-w-[280px] sm:min-w-[320px]">
+			<div className="flex flex-col sm:flex-row gap-4 sm:gap-6 mb-6 sm:mb-8 sm:px-4 justify-center items-center">
+				<div className="bg-white dark:bg-card border-2 border-green-200 dark:border-green-900 rounded-lg p-4 sm:p-6 shadow-sm w-full min-w-0 max-w-[320px] sm:flex-1">
 					<div className="text-center">
-						<p className="text-sm sm:text-base text-gray-600 mb-2">
+						<p className="text-sm sm:text-base text-gray-600 dark:text-muted-foreground mb-2">
 							Dealer Pricing
 						</p>
-						<p className="text-2xl sm:text-3xl font-bold text-green-700">
+						<p className="text-2xl sm:text-3xl font-bold text-green-700 dark:text-green-400">
 							{formatPrice(dealerPricing)}
 						</p>
 					</div>
 				</div>
 
 				{SHOW_DISTRIBUTOR_PRICING && (
-					<div className="bg-white border-2 border-blue-200 rounded-lg p-4 sm:p-6 shadow-sm min-w-[280px] sm:min-w-[320px]">
+					<div className="bg-white dark:bg-card border-2 border-blue-200 dark:border-blue-900 rounded-lg p-4 sm:p-6 shadow-sm w-full min-w-0 max-w-[320px] sm:flex-1">
 						<div className="text-center">
-							<p className="text-sm sm:text-base text-gray-600 mb-2">
+							<p className="text-sm sm:text-base text-gray-600 dark:text-muted-foreground mb-2">
 								Distributor Pricing
 							</p>
-							<p className="text-2xl sm:text-3xl font-bold text-blue-700">
+							<p className="text-2xl sm:text-3xl font-bold text-blue-700 dark:text-blue-400">
 								{formatPrice(distributorPricing)}
 							</p>
 						</div>
@@ -108,7 +110,7 @@ function PpfSection({
 					{images.map((image: string, index: number) => (
 						<div
 							key={index}
-							className="aspect-video bg-gray-100 rounded-lg overflow-hidden cursor-pointer hover:opacity-90 transition-opacity group relative touch-manipulation"
+							className="aspect-video bg-gray-100 dark:bg-muted rounded-lg overflow-hidden cursor-pointer hover:opacity-90 transition-opacity group relative touch-manipulation"
 							onClick={() => onImageClick(index)}
 						>
 							<Image
@@ -142,10 +144,10 @@ function PpfSection({
 				</div>
 			) : (
 				<div className="text-center py-12">
-					<div className="w-24 h-24 bg-gray-200 rounded-lg mx-auto mb-4 flex items-center justify-center">
-						<span className="text-gray-400">No Images</span>
+					<div className="w-24 h-24 bg-gray-200 dark:bg-muted rounded-lg mx-auto mb-4 flex items-center justify-center">
+						<span className="text-gray-400 dark:text-muted-foreground">No Images</span>
 					</div>
-					<p className="text-gray-500">
+					<p className="text-gray-500 dark:text-muted-foreground">
 						No {title.toLowerCase()} images available for this model.
 					</p>
 				</div>
@@ -171,12 +173,12 @@ export default function ModelPageClient({ model }: ModelPageClientProps) {
 
 	return (
 		<>
-			<h1 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6 text-center px-4">
+			<h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-foreground mb-4 sm:mb-6 text-center px-4">
 				{model.name}
 			</h1>
 
 			{model.description && (
-				<p className="text-gray-600 mb-4 sm:mb-6 text-center text-sm sm:text-base px-4">
+				<p className="text-gray-600 dark:text-muted-foreground mb-4 sm:mb-6 text-center text-sm sm:text-base px-4">
 					{model.description}
 				</p>
 			)}
@@ -185,18 +187,14 @@ export default function ModelPageClient({ model }: ModelPageClientProps) {
 				value={activeTab}
 				onValueChange={(v) => setActiveTab(v as PpfType)}
 			>
-				<TabsList className="grid w-full grid-cols-2 mb-6 sm:mb-8 h-auto rounded-none bg-transparent p-0 border-b border-gray-200">
+				<TabsList className="grid w-full grid-cols-2 items-stretch mb-6 sm:mb-8 h-auto rounded-none bg-transparent p-0 border-b border-gray-200 dark:border-border">
 					<TabsTrigger value="exterior" className={TAB_TRIGGER_CLASS}>
-						<span className="flex items-center gap-1.5 text-sm sm:text-base font-semibold">
-							<SteeringWheelIcon className="h-5 w-5 sm:h-6 sm:w-6 flex-shrink-0" />
-							Interior Pre-Cut
-						</span>
+						<SteeringWheelIcon className="h-5 w-5 sm:h-6 sm:w-6 flex-shrink-0" />
+						<span className="min-w-0 max-w-full break-words">Interior Pre-Cut</span>
 					</TabsTrigger>
 					<TabsTrigger value="interior" className={TAB_TRIGGER_CLASS}>
-						<span className="flex items-center gap-1.5 text-sm sm:text-base font-semibold">
-							<MonitorSmartphone className="h-5 w-5 sm:h-6 sm:w-6 flex-shrink-0" aria-hidden="true" />
-							Screen Guard
-						</span>
+						<MonitorSmartphone className="h-5 w-5 sm:h-6 sm:w-6 flex-shrink-0" aria-hidden="true" />
+						<span className="min-w-0 max-w-full break-words">Screen Guard</span>
 					</TabsTrigger>
 				</TabsList>
 

@@ -206,7 +206,7 @@ export async function getModelBySlug(slug: string) {
 			path: "subBrandId",
 			populate: {
 				path: "brandId",
-				select: "name slug",
+				select: "name slug logo",
 			},
 			select: "name slug brandId",
 		})
