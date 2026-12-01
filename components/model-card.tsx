@@ -76,12 +76,12 @@ export function ModelCard({ model, brandSlug, subBrandSlug }: ModelCardProps) {
                 )} */}
                 {model.interiorDealerPricing && (
                   <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">
-                    Interior Dealer: ₹{model.interiorDealerPricing.toLocaleString('en-IN')}
+                    Screen Guard Dealer: ₹{model.interiorDealerPricing.toLocaleString('en-IN')}
                   </Badge>
                 )}
                 {/* {model.interiorDistributorPricing && (
                   <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
-                    Interior Dist: ₹{model.interiorDistributorPricing.toLocaleString('en-IN')}
+                    Screen Guard Dist: ₹{model.interiorDistributorPricing.toLocaleString('en-IN')}
                   </Badge>
                 )} */}
                 {!model.dealerPricing && !model.distributorPricing && !model.interiorDealerPricing && !model.interiorDistributorPricing && (

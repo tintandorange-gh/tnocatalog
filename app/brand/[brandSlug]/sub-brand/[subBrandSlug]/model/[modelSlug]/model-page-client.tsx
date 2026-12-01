@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import ImageGallery from "@/components/image-gallery";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { CarFront } from "lucide-react";
+import { MonitorSmartphone } from "lucide-react";
 
 // Dealer catalog: only dealer prices are shown.
 // (The interior distributor price is also never sent to this app's client — see page.tsx.)
@@ -23,6 +23,9 @@ interface ModelPageClientProps {
 	};
 }
 
+// Tab keys and data fields keep their original names. What users see:
+//   "exterior" -> "Interior Pre-Cut"  (images, dealerPricing, distributorPricing)
+//   "interior" -> "Screen Guard"      (interiorImages, interiorDealerPricing, interiorDistributorPricing)
 type PpfType = "exterior" | "interior";
 
 // Steering wheel icon (same 24px stroke style as lucide) — reads as "inside the car".
@@ -184,22 +187,22 @@ export default function ModelPageClient({ model }: ModelPageClientProps) {
 			>
 				<TabsList className="grid w-full grid-cols-2 mb-6 sm:mb-8 h-auto rounded-none bg-transparent p-0 border-b border-gray-200">
 					<TabsTrigger value="exterior" className={TAB_TRIGGER_CLASS}>
-						<span className="flex items-center gap-1.5 text-base font-semibold">
-							<CarFront className="h-6 w-6" aria-hidden="true" />
-							Exterior
+						<span className="flex items-center gap-1.5 text-sm sm:text-base font-semibold">
+							<SteeringWheelIcon className="h-5 w-5 sm:h-6 sm:w-6 flex-shrink-0" />
+							Interior Pre-Cut
 						</span>
 					</TabsTrigger>
 					<TabsTrigger value="interior" className={TAB_TRIGGER_CLASS}>
-						<span className="flex items-center gap-1.5 text-base font-semibold">
-							<SteeringWheelIcon className="h-6 w-6" />
-							Interior
+						<span className="flex items-center gap-1.5 text-sm sm:text-base font-semibold">
+							<MonitorSmartphone className="h-5 w-5 sm:h-6 sm:w-6 flex-shrink-0" aria-hidden="true" />
+							Screen Guard
 						</span>
 					</TabsTrigger>
 				</TabsList>
 
 				<TabsContent value="exterior">
 					<PpfSection
-						title="Exterior PPF"
+						title="Interior Pre-Cut"
 						modelName={model.name}
 						images={exteriorImages}
 						dealerPricing={model.dealerPricing}
@@ -210,7 +213,7 @@ export default function ModelPageClient({ model }: ModelPageClientProps) {
 
 				<TabsContent value="interior">
 					<PpfSection
-						title="Interior PPF"
+						title="Screen Guard"
 						modelName={model.name}
 						images={interiorImages}
 						dealerPricing={model.interiorDealerPricing}
@@ -228,7 +231,7 @@ export default function ModelPageClient({ model }: ModelPageClientProps) {
 					initialIndex={selectedImageIndex}
 					isOpen={galleryOpen}
 					onClose={() => setGalleryOpen(false)}
-					modelName={`${model.name} (${activeTab === "interior" ? "Interior" : "Exterior"} PPF)`}
+					modelName={`${model.name} (${activeTab === "interior" ? "Screen Guard" : "Interior Pre-Cut"})`}
 				/>
 			)}
 		</>

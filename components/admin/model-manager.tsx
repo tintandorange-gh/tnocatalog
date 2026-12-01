@@ -165,7 +165,7 @@ export default function ModelManager({ onUpdate }: ModelManagerProps) {
         formDataToSend.append("distributorPricing", formData.distributorPricing.trim())
       }
 
-      // Interior PPF fields
+      // Screen Guard fields
       if (formData.interiorDealerPricing.trim()) {
         formDataToSend.append("interiorDealerPricing", formData.interiorDealerPricing.trim())
       }
@@ -477,6 +477,9 @@ export default function ModelManager({ onUpdate }: ModelManagerProps) {
                 />
               </div>
 
+              {/* Interior Pre-Cut: the pricing and images below, up to the Screen Guard box */}
+              <h4 className="text-sm font-semibold">Interior Pre-Cut</h4>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="dealerPricing">Dealer Pricing (₹)</Label>
@@ -598,13 +601,13 @@ export default function ModelManager({ onUpdate }: ModelManagerProps) {
                 )}
               </div>
 
-              {/* Interior PPF */}
+              {/* Screen Guard */}
               <div className="space-y-4 rounded-lg border border-dashed p-3 sm:p-4">
-                <h4 className="text-sm font-semibold">Interior PPF</h4>
+                <h4 className="text-sm font-semibold">Screen Guard</h4>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="interiorDealerPricing">Interior Dealer Pricing (₹)</Label>
+                    <Label htmlFor="interiorDealerPricing">Screen Guard Dealer Pricing (₹)</Label>
                     <Input
                       id="interiorDealerPricing"
                       type="number"
@@ -612,13 +615,13 @@ export default function ModelManager({ onUpdate }: ModelManagerProps) {
                       step="1"
                       value={formData.interiorDealerPricing}
                       onChange={(e) => setFormData({ ...formData, interiorDealerPricing: e.target.value })}
-                      placeholder="Enter interior dealer price"
+                      placeholder="Enter screen guard dealer price"
                       disabled={loading}
                       className="h-10 sm:h-11"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="interiorDistributorPricing">Interior Distributor Pricing (₹)</Label>
+                    <Label htmlFor="interiorDistributorPricing">Screen Guard Distributor Pricing (₹)</Label>
                     <Input
                       id="interiorDistributorPricing"
                       type="number"
@@ -626,7 +629,7 @@ export default function ModelManager({ onUpdate }: ModelManagerProps) {
                       step="1"
                       value={formData.interiorDistributorPricing}
                       onChange={(e) => setFormData({ ...formData, interiorDistributorPricing: e.target.value })}
-                      placeholder="Enter interior distributor price"
+                      placeholder="Enter screen guard distributor price"
                       disabled={loading}
                       className="h-10 sm:h-11"
                     />
@@ -635,16 +638,16 @@ export default function ModelManager({ onUpdate }: ModelManagerProps) {
 
                 {editingModel && existingInteriorImages.length > 0 && (
                   <div className="space-y-2">
-                    <Label>Current Interior Images</Label>
+                    <Label>Current Screen Guard Images</Label>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                       {existingInteriorImages.map((imageUrl, index) => (
                         <div key={index} className="relative h-20 w-full rounded-lg overflow-hidden bg-muted border-2 border-border">
-                          <Image src={imageUrl} alt={`Interior image ${index + 1}`} fill className="object-cover" />
+                          <Image src={imageUrl} alt={`Screen guard image ${index + 1}`} fill className="object-cover" />
                         </div>
                       ))}
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      Uploading new interior images replaces these.
+                      Uploading new screen guard images replaces these.
                     </p>
                   </div>
                 )}
@@ -652,14 +655,14 @@ export default function ModelManager({ onUpdate }: ModelManagerProps) {
                 <div className="space-y-2">
                   <Label htmlFor="interiorImages" className="flex items-center gap-2">
                     <Upload className="h-4 w-4" />
-                    {editingModel ? "Add New Interior Images" : "Interior Images"}
+                    {editingModel ? "Add New Screen Guard Images" : "Screen Guard Images"}
                   </Label>
                   {interiorPreviewUrls.length > 0 && (
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-2">
                       {interiorPreviewUrls.map((url, index) => (
                         <div key={index} className="relative group">
                           <div className="relative h-20 w-full rounded-lg overflow-hidden bg-muted border-2 border-border">
-                            <Image src={url} alt={`Interior preview ${index + 1}`} fill className="object-cover" />
+                            <Image src={url} alt={`Screen guard preview ${index + 1}`} fill className="object-cover" />
                           </div>
                           <Button
                             type="button"
@@ -788,17 +791,17 @@ export default function ModelManager({ onUpdate }: ModelManagerProps) {
                         {(model.interiorDealerPricing || model.interiorDistributorPricing || (model.interiorImages?.length ?? 0) > 0) && (
                           <div className="flex items-center gap-2 flex-wrap mb-1">
                             <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">
-                              Interior Dealer: {model.interiorDealerPricing ? `₹${model.interiorDealerPricing.toLocaleString('en-IN')}` : 'N/A'}
+                              Screen Guard Dealer: {model.interiorDealerPricing ? `₹${model.interiorDealerPricing.toLocaleString('en-IN')}` : 'N/A'}
                             </Badge>
                             <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
-                              Interior Distributor: {model.interiorDistributorPricing ? `₹${model.interiorDistributorPricing.toLocaleString('en-IN')}` : 'N/A'}
+                              Screen Guard Distributor: {model.interiorDistributorPricing ? `₹${model.interiorDistributorPricing.toLocaleString('en-IN')}` : 'N/A'}
                             </Badge>
                           </div>
                         )}
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <ImageIcon className="h-3 w-3" />
                           {model.images.length} image{model.images.length !== 1 ? 's' : ''}
-                          {(model.interiorImages?.length ?? 0) > 0 && ` + ${model.interiorImages!.length} interior`}
+                          {(model.interiorImages?.length ?? 0) > 0 && ` + ${model.interiorImages!.length} screen guard`}
                           <span className="text-muted-foreground">•</span>
                           <span>/{model.slug}</span>
                         </div>
